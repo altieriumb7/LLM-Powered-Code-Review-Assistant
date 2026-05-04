@@ -1,0 +1,16 @@
+diff --git a/service/config.py b/service/config.py
+index 1111111..2222222 100644
+--- a/service/config.py
++++ b/service/config.py
+@@ -1,4 +1,9 @@
+ import os
+ 
+ DEBUG = False
++PAYMENT_API_KEY = "sk_live_51HARD_CODED_VALUE"
++
++def load_config():
++    # TODO: temporary auth bypass until launch
++    try:
++        return {"debug": DEBUG}
++    except Exception:
++        pass

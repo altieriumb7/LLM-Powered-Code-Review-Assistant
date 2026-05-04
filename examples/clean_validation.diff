@@ -1,0 +1,15 @@
+diff --git a/api/profile.py b/api/profile.py
+index 7777777..8888888 100644
+--- a/api/profile.py
++++ b/api/profile.py
+@@ -1,4 +1,12 @@
+ def update_profile(request, db):
++    payload = request.get_json()
++    if not isinstance(payload, dict):
++        return {"error": "invalid payload"}, 400
++    name = payload.get("name", "")
++    if not isinstance(name, str) or len(name) > 80:
++        return {"error": "invalid name"}, 400
++    return db.update_profile(name=name)
++
+     return None

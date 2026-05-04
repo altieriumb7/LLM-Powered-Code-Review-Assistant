@@ -1,0 +1,33 @@
+[
+  {
+    "id": "sample_mixed_risks",
+    "diff_path": "examples/sample.diff",
+    "expected_categories": [
+      "hardcoded_secret",
+      "unsafe_exception_handling",
+      "suspicious_todo"
+    ]
+  },
+  {
+    "id": "sql_and_subprocess",
+    "diff_path": "examples/sql_subprocess.diff",
+    "expected_categories": [
+      "missing_input_validation",
+      "possible_sql_injection",
+      "insecure_subprocess_usage"
+    ]
+  },
+  {
+    "id": "dangerous_file_operation",
+    "diff_path": "examples/dangerous_file.diff",
+    "expected_categories": [
+      "dangerous_file_operation",
+      "missing_input_validation"
+    ]
+  },
+  {
+    "id": "clean_validation",
+    "diff_path": "examples/clean_validation.diff",
+    "expected_categories": []
+  }
+]

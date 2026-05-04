@@ -1,0 +1,15 @@
+diff --git a/workers/cleanup.py b/workers/cleanup.py
+index 5555555..6666666 100644
+--- a/workers/cleanup.py
++++ b/workers/cleanup.py
+@@ -1,5 +1,11 @@
+ import os
+ import shutil
+ 
+ def cleanup(request):
++    target = request.json["target"]
++    if target:
++        shutil.rmtree(target)
++    return {"deleted": target}
++
+     return {"deleted": None}
