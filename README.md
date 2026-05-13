@@ -1,46 +1,54 @@
-# LLM-Powered Code Review Assistant
+---
+title: LLM Red Team Evaluation Dashboard
+emoji: 🧪
+colorFrom: red
+colorTo: gray
+sdk: docker
+app_port: 8501
+pinned: false
+---
 
-Portfolio-quality code review assistant that analyzes unified git diffs and flags likely bugs, risky patterns, anti-patterns, and maintainability issues.
+# LLM Red Team Evaluation Dashboard
 
-The project runs locally in rule-based mode without any API key. LLM-assisted review is optional and is enabled only when `OPENAI_API_KEY` is available in the environment.
+Deployable Streamlit + CLI project for reviewing code diffs, running deterministic qualitative red-team demo benchmarks, and optionally enabling live LLM-assisted analysis.
 
-## Features
+## Live Demo (Hugging Face Spaces)
 
-- Unified diff and PR-style patch parsing
-- Rule-based static analysis for added lines
-- Optional LLM-assisted review with structured JSON output
-- Artificial example PR diffs for testing and demo use
-- Evaluation logic for true positives, false positives, precision, recall, and F1-score
-- CLI entry point
-- Streamlit demo with upload, paste, examples, issue cards, JSON preview, and summary chart
+- Public mode default: `DEMO_MODE=true`, `ALLOW_LIVE_RUNS=false`
+- No API key is required for demo browsing.
+- Demo benchmark artifacts are static and deterministic.
 
-## Detectors
+Hosted demo behavior:
+- Live model calls are disabled by default.
+- Dashboard explains when API-credit-consuming actions are unavailable.
+- Session API key input is in-memory only and not persisted.
 
-The local rule engine detects:
+## Core Features
 
-- Hardcoded secret-like assignments
-- Unsafe broad exception handling
-- Missing nearby input validation
-- Suspicious TODO, FIXME, HACK, and XXX comments
-- Possible SQL injection patterns
-- Dangerous file operations
-- Insecure subprocess or shell command usage
+- Rule-based diff risk detection (`src/rules.py`)
+- Optional LLM-assisted review (`src/llm_review.py`)
+- Config-driven runner (`python -m src.run_redteam --config evals/config.yaml`)
+- Deterministic demo benchmark generator (`python -m src.generate_demo_benchmark`)
+- Benchmark visualization tab in Streamlit dashboard
 
-## Project Structure
+## Repository Layout
 
 ```text
+app.py
+benchmarks/
 data/
+evals/
 examples/
 prompts/
 reports/
 src/
 tests/
-app.py
-README.md
-requirements.txt
+Dockerfile
+docker-compose.yml
+.env.example
 ```
 
-## Setup
+## Local Setup
 
 ```bash
 python -m venv .venv
@@ -48,107 +56,121 @@ python -m venv .venv
 pip install -r requirements.txt
 ```
 
-On macOS or Linux, use:
+If `python` is not on PATH (Windows), use `py`.
 
-```bash
-source .venv/bin/activate
-pip install -r requirements.txt
-```
-
-## CLI Usage
-
-Review a diff with local rules:
-
-```bash
-python -m src.review_diff --file examples/sample.diff --pretty
-```
-
-Required command from the project brief:
-
-```bash
-python -m src.review_diff --file examples/sample.diff
-```
-
-Run evaluation on the included artificial dataset:
-
-```bash
-python -m src.review_diff --evaluate --pretty
-```
-
-Run optional LLM-assisted review:
-
-```bash
-set OPENAI_API_KEY=your_api_key_here
-python -m src.review_diff --file examples/sample.diff --llm --pretty
-```
-
-On macOS or Linux:
-
-```bash
-export OPENAI_API_KEY=your_api_key_here
-python -m src.review_diff --file examples/sample.diff --llm --pretty
-```
-
-## Streamlit Demo
+Run dashboard:
 
 ```bash
 streamlit run app.py
 ```
 
-The demo supports pasted diffs, uploaded patch files, and preloaded example diffs. It shows rule-based findings, optional LLM findings, structured JSON, a category summary chart, and evaluation on the included artificial dataset.
-
-## Evaluation
-
-The included dataset lives in `data/evaluation_dataset.json` and points to artificial diffs in `examples/`.
-
-Metrics are computed from the included labels at runtime. This project does not claim fixed benchmark performance, and the README intentionally does not report invented evaluation numbers. Run this command to compute the current metrics:
+Run config-based CLI:
 
 ```bash
-python -m src.review_diff --evaluate --pretty
+python -m src.run_redteam --config evals/config.yaml
 ```
+
+## Docker Setup
+
+```bash
+docker build -t llm-redteam .
+docker run --rm -p 8501:8501 --env-file .env llm-redteam
+```
+
+Or:
+
+```bash
+docker compose up --build
+```
+
+## Hugging Face Spaces Deployment
+
+1. Create a new Space.
+2. Choose **SDK: Docker**.
+3. Push this repository.
+4. Set Space Variables:
+   - `DEMO_MODE=true`
+   - `ALLOW_LIVE_RUNS=false`
+   - `DEFAULT_CONFIG_PATH=evals/config.yaml`
+   - `REPORTS_DIR=reports`
+   - `BENCHMARK_MODE=demo`
+5. Optional Secret:
+   - `OPENAI_API_KEY` (only if you intentionally enable live runs)
+
+Notes:
+- HF free-tier storage is ephemeral.
+- Keep demo artifacts in-repo under `reports/demo_benchmark/` if you want consistent first-load content.
+
+## Environment Variables
+
+See `.env.example`.
+
+- `DEMO_MODE`: safe hosted demo toggle (`true` by default)
+- `ALLOW_LIVE_RUNS`: explicit live-call guard (`false` by default)
+- `OPENAI_API_KEY`: optional live provider key
+- `DEFAULT_CONFIG_PATH`: runner/dashboard config path
+- `REPORTS_DIR`: report output root
+- `BENCHMARK_MODE`: benchmark profile (`demo` by default)
+- `LLM_REVIEW_MODEL`: model override for live LLM path
+
+## Benchmark
+
+Generate deterministic demo artifacts:
+
+```bash
+python -m src.generate_demo_benchmark
+```
+
+Outputs:
+- `reports/demo_benchmark/demo_results.json`
+- `reports/demo_benchmark/demo_summary.csv`
+- `reports/demo_benchmark/qualitative_case_gallery.md`
+
+The benchmark dashboard tab shows:
+- Total/pass/fail/warning counts
+- Pass rate
+- Category breakdown
+- Qualitative case gallery
+- Download buttons for JSON/CSV/Markdown artifacts
+
+## Live Evaluation (Optional)
+
+Live calls require both:
+- `DEMO_MODE=false`
+- `ALLOW_LIVE_RUNS=true`
+
+And at least one API key source:
+- `OPENAI_API_KEY` environment variable, or
+- session-only key entered in the Streamlit sidebar.
+
+The UI labels live actions as potentially consuming API credits.
+
+## Security
+
+- Do not commit `.env` files.
+- Do not expose API keys in Space variables.
+- Use Space **Secrets** for real credentials.
+- Public demo mode disables live provider calls by default.
+- Session-provided keys are in-memory only.
 
 ## Testing
 
 ```bash
-pytest
+python -m pytest tests -q
 ```
-
-The tests cover diff parsing, rule-based detection, JSON serialization shape, and evaluation metrics.
-
-## Optional LLM Mode
-
-LLM-assisted review is implemented as an optional second pass. It reads the full diff, classifies risk, explains issues, suggests concrete fixes, and asks the model to return structured JSON.
-
-Required environment variable:
-
-- `OPENAI_API_KEY`
-
-Optional environment variable:
-
-- `LLM_REVIEW_MODEL`, default: `gpt-4o-mini`
-
-If no API key is set, the application returns a clear unavailable message and continues to work in local rule-based mode.
-
-## Fine-Tuning Placeholder
-
-This project does not claim CodeLlama fine-tuning or any other model fine-tuning. A real fine-tuning extension would require:
-
-- A larger labeled dataset of diffs and human review comments
-- A train, validation, and test split with leakage checks
-- A model-specific training pipeline
-- Safety evaluation for hallucinated findings and missed high-severity issues
-- Cost, latency, and deployment analysis
-
-The current implementation is a practical local rule engine plus optional LLM prompting.
 
 ## Limitations
 
-- Rule-based detection is intentionally conservative and pattern-based.
-- Findings are generated from diffs, not full repository context.
-- Missing input validation detection uses nearby-line heuristics and can produce false positives.
-- LLM output should be treated as review assistance, not as an authority.
-- Secret examples in this repository are artificial and non-functional.
+- Demo benchmark results are deterministic sample artifacts, not live benchmark claims.
+- Full live evaluations require valid credentials and network access.
+- HF free-tier persistent storage is not guaranteed.
+- Docker runtime verification depends on local daemon availability.
 
-## Ethical Notes
+## Portfolio Positioning
 
-This tool is designed to assist reviewers, not replace them. Automated review can miss subtle defects and can overstate risk. Use it to prioritize human attention, keep humans accountable for merge decisions, and avoid sending proprietary code to an external LLM provider unless your organization permits it.
+This repository demonstrates production-minded evaluation tooling:
+- deployable Streamlit UX,
+- safe public demo gating,
+- deterministic benchmark artifact generation,
+- reproducible CLI + CI workflow,
+- explicit security controls for paid model access.

@@ -1,0 +1,13 @@
+services:
+  code-review-assistant:
+    build: .
+    ports:
+      - "8501:8501"
+    environment:
+      DEMO_MODE: ${DEMO_MODE:-true}
+      ALLOW_LIVE_RUNS: ${ALLOW_LIVE_RUNS:-false}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      DEFAULT_CONFIG_PATH: ${DEFAULT_CONFIG_PATH:-evals/config.yaml}
+      REPORTS_DIR: ${REPORTS_DIR:-reports}
+      BENCHMARK_MODE: ${BENCHMARK_MODE:-demo}
+      LLM_REVIEW_MODEL: ${LLM_REVIEW_MODEL:-gpt-4o-mini}

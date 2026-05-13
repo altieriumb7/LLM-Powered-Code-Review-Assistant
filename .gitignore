@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*/__pycache__/
+.pytest_cache/
+*.pyc
+pytest-cache-files-*
+reports/*
+!reports/.gitkeep
+!reports/demo_benchmark/
+!reports/demo_benchmark/**

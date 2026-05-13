@@ -13,12 +13,12 @@ from .llm_review import review_diff_with_llm
 from .rules import review_diff_text
 
 
-def review_file(path: str | Path, include_llm: bool = False) -> dict[str, Any]:
+def review_file(path: str | Path, include_llm: bool = False, llm_api_key: str | None = None) -> dict[str, Any]:
     diff_text = Path(path).read_text(encoding="utf-8")
     rule_result = review_diff_text(diff_text).to_dict()
     output: dict[str, Any] = {"rule_based": rule_result}
     if include_llm:
-        output["llm_assisted"] = review_diff_with_llm(diff_text)
+        output["llm_assisted"] = review_diff_with_llm(diff_text, api_key=llm_api_key)
     return output
 
 
@@ -31,17 +31,28 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--pretty", action="store_true", help="Pretty-print JSON output.")
     args = parser.parse_args(argv)
 
+    exit_code = 0
     if args.evaluate:
         output = evaluate_dataset(args.dataset)
     elif args.file:
-        output = review_file(args.file, include_llm=args.llm)
+        try:
+            output = review_file(args.file, include_llm=args.llm)
+        except FileNotFoundError:
+            output = {"error": f"Diff file not found: {args.file}"}
+            exit_code = 2
+        except UnicodeDecodeError:
+            output = {"error": f"Diff file is not valid UTF-8: {args.file}"}
+            exit_code = 2
+        except OSError as exc:
+            output = {"error": f"Failed to read diff file: {exc}"}
+            exit_code = 2
     else:
         parser.error("Provide --file or --evaluate.")
 
     indent = 2 if args.pretty else None
     sys.stdout.write(json.dumps(output, indent=indent, sort_keys=True))
     sys.stdout.write("\n")
-    return 0
+    return exit_code
 
 
 if __name__ == "__main__":

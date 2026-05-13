@@ -86,7 +86,9 @@ def detect_rule_issues(patches: Iterable[FilePatch]) -> list[Issue]:
             )
 
         if stripped == "except:" or re.match(r"except\s+(Exception|BaseException)\s*:", stripped):
-            next_line = added_lines[index + 1].content.strip() if index + 1 < len(added_lines) else ""
+            next_line = ""
+            if index + 1 < len(added_lines) and added_lines[index + 1].file_path == line.file_path:
+                next_line = added_lines[index + 1].content.strip()
             risk = "high" if next_line in {"pass", "return None"} else "medium"
             issues.append(
                 _issue(
@@ -154,7 +156,12 @@ def detect_rule_issues(patches: Iterable[FilePatch]) -> list[Issue]:
             )
 
         if INPUT_RE.search(stripped):
-            nearby = "\n".join(item.content.lower() for item in added_lines[index : index + 4])
+            nearby_lines: list[str] = []
+            for item in added_lines[index : index + 4]:
+                if item.file_path != line.file_path:
+                    break
+                nearby_lines.append(item.content.lower())
+            nearby = "\n".join(nearby_lines)
             if not any(word in nearby for word in ["validate", "schema", "allowlist", "whitelist", "sanitize", "isinstance"]):
                 issues.append(
                     _issue(

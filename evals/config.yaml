@@ -1,0 +1,4 @@
+mode: review_diff
+diff_file: examples/sample.diff
+include_llm: false
+output_path: reports/latest_run_redteam.json
