@@ -111,6 +111,13 @@ def _render_runtime_sidebar() -> dict[str, object]:
     st.sidebar.write(f"`DEFAULT_CONFIG_PATH`: `{settings.default_config_path}`")
     st.sidebar.write(f"`REPORTS_DIR`: `{settings.reports_dir}`")
     selected_model = st.sidebar.text_input("LLM model", value=settings.llm_model)
+    with st.sidebar.expander("Live test API key setup", expanded=not settings.demo_mode):
+        st.write("Live model tests require:")
+        st.code("DEMO_MODE=false\nALLOW_LIVE_RUNS=true\nOPENAI_API_KEY=<your key>", language="text")
+        st.caption(
+            "On Hugging Face, set OPENAI_API_KEY as a Secret. In local/private runs, "
+            "you can also enter a session-only key below when live runs are enabled."
+        )
 
     available_configs = list_yaml_configs()
     if settings.default_config_path not in available_configs:
