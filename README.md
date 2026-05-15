@@ -1,5 +1,5 @@
 ---
-title: LLM Red Team Evaluation Dashboard
+title: LLM-Powered Code Review Dashboard
 emoji: 🧪
 colorFrom: red
 colorTo: gray
